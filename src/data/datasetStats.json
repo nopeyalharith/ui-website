@@ -1,0 +1,1069 @@
+{
+  "config": {
+    "seed": 42,
+    "max_len": 200,
+    "max_vocab": 20000,
+    "external_source": "SpamAssasin",
+    "cleaning_log": {
+      "raw": 82486,
+      "valid_label": 82486,
+      "at_least_3_words": 81876,
+      "no_conflicting_labels": 81874,
+      "deduplicated": 72877,
+      "external_near_copies_dropped": 674,
+      "val_identical_inputs_dropped": 12,
+      "test_identical_inputs_dropped": 47,
+      "external_identical_inputs_dropped": 0
+    }
+  },
+  "rawSources": [
+    {
+      "source": "CEAS_08",
+      "rawTotal": 39154,
+      "rawLegit": 17312,
+      "rawSpam": 21842,
+      "trainLegit": 11815,
+      "trainSpam": 10499,
+      "valLegit": 2526,
+      "valSpam": 2248,
+      "testLegit": 2524,
+      "testSpam": 2247,
+      "role": "70 / 15 / 15 Split",
+      "desc": "CEAS 2008 live spam challenge corpus containing technical mailing lists & commercial spam."
+    },
+    {
+      "source": "Enron",
+      "rawTotal": 29767,
+      "rawLegit": 15791,
+      "rawSpam": 13976,
+      "trainLegit": 10047,
+      "trainSpam": 9603,
+      "valLegit": 2149,
+      "valSpam": 2058,
+      "testLegit": 2151,
+      "testSpam": 2023,
+      "role": "70 / 15 / 15 Split",
+      "desc": "Enron corporate employee mailbox archive paired with external spam traps."
+    },
+    {
+      "source": "SpamAssasin",
+      "rawTotal": 5809,
+      "rawLegit": 4091,
+      "rawSpam": 1718,
+      "trainLegit": 0,
+      "trainSpam": 0,
+      "valLegit": 0,
+      "valSpam": 0,
+      "testLegit": 0,
+      "testSpam": 0,
+      "extLegit": 4072,
+      "extSpam": 708,
+      "role": "100% Unseen Holdout",
+      "desc": "Apache SpamAssassin public corpus held out completely (674 cross-source near-copies dropped) to test domain shift."
+    },
+    {
+      "source": "Nigerian_Fraud",
+      "rawTotal": 3332,
+      "rawLegit": 0,
+      "rawSpam": 3332,
+      "trainLegit": 0,
+      "trainSpam": 2184,
+      "valLegit": 0,
+      "valSpam": 468,
+      "testLegit": 0,
+      "testSpam": 469,
+      "role": "Phishing-Only Split",
+      "desc": "419 advance-fee fraud letters characterized by urgent wire-transfer & inheritance narratives."
+    },
+    {
+      "source": "Ling",
+      "rawTotal": 2859,
+      "rawLegit": 2401,
+      "rawSpam": 458,
+      "trainLegit": 1676,
+      "trainSpam": 317,
+      "valLegit": 358,
+      "valSpam": 67,
+      "testLegit": 360,
+      "testSpam": 66,
+      "role": "Academic-Heavy Split",
+      "desc": "Linguist List moderated academic announcements, CFPs, and research discussions mixed with spam."
+    },
+    {
+      "source": "Nazario",
+      "rawTotal": 1565,
+      "rawLegit": 0,
+      "rawSpam": 1565,
+      "trainLegit": 0,
+      "trainSpam": 1056,
+      "valLegit": 0,
+      "valSpam": 227,
+      "testLegit": 0,
+      "testSpam": 226,
+      "role": "Phishing-Only Split",
+      "desc": "Jose Nazario's curated real-world credential-harvesting phishing attacks impersonating banks & platforms."
+    }
+  ],
+  "splits": [
+    {
+      "name": "Train",
+      "rows": 47197,
+      "spam": 23659,
+      "legit": 23538,
+      "spamShare": 0.501,
+      "purpose": "Gradient updates & building 20,000-word vocabularies (min_freq=2)"
+    },
+    {
+      "name": "Validation",
+      "rows": 10101,
+      "spam": 5068,
+      "legit": 5033,
+      "spamShare": 0.502,
+      "purpose": "EarlyStopping (patience=2 on val_loss) & selecting winning experiment"
+    },
+    {
+      "name": "Test (In-Dist)",
+      "rows": 10066,
+      "spam": 5031,
+      "legit": 5035,
+      "spamShare": 0.5,
+      "purpose": "Opened once for final evaluation on the 5 seen mail sources"
+    },
+    {
+      "name": "Unseen (SpamAssasin)",
+      "rows": 4780,
+      "spam": 708,
+      "legit": 4072,
+      "spamShare": 0.148,
+      "purpose": "Zero-shot domain-shift stress test on a completely unseen mail source"
+    }
+  ],
+  "lengthStats": {
+    "legit": {
+      "count": 23538,
+      "mean": 277.8,
+      "std": 377.3,
+      "min": 3,
+      "q25": 82,
+      "median": 163,
+      "q75": 316,
+      "max": 3519
+    },
+    "spam": {
+      "count": 23659,
+      "mean": 158.1,
+      "std": 252.9,
+      "min": 3,
+      "q25": 35,
+      "median": 64,
+      "q75": 164,
+      "max": 3706
+    },
+    "histogram": [
+      {
+        "range": "0-50",
+        "binStart": 0,
+        "legit": 3034,
+        "spam": 8986
+      },
+      {
+        "range": "50-100",
+        "binStart": 50,
+        "legit": 4294,
+        "spam": 6165
+      },
+      {
+        "range": "100-150",
+        "binStart": 100,
+        "legit": 3677,
+        "spam": 2141
+      },
+      {
+        "range": "150-200",
+        "binStart": 150,
+        "legit": 2699,
+        "spam": 1302
+      },
+      {
+        "range": "200-250",
+        "binStart": 200,
+        "legit": 2005,
+        "spam": 829
+      },
+      {
+        "range": "250-300",
+        "binStart": 250,
+        "legit": 1524,
+        "spam": 509
+      },
+      {
+        "range": "300-350",
+        "binStart": 300,
+        "legit": 1138,
+        "spam": 514
+      },
+      {
+        "range": "350-400",
+        "binStart": 350,
+        "legit": 866,
+        "spam": 486
+      },
+      {
+        "range": "400-450",
+        "binStart": 400,
+        "legit": 608,
+        "spam": 445
+      },
+      {
+        "range": "450-500",
+        "binStart": 450,
+        "legit": 528,
+        "spam": 453
+      },
+      {
+        "range": "500-550",
+        "binStart": 500,
+        "legit": 443,
+        "spam": 390
+      },
+      {
+        "range": "550-600",
+        "binStart": 550,
+        "legit": 353,
+        "spam": 342
+      },
+      {
+        "range": "600-650",
+        "binStart": 600,
+        "legit": 293,
+        "spam": 212
+      },
+      {
+        "range": "650-700",
+        "binStart": 650,
+        "legit": 280,
+        "spam": 141
+      },
+      {
+        "range": "700-750",
+        "binStart": 700,
+        "legit": 210,
+        "spam": 86
+      },
+      {
+        "range": "750-800",
+        "binStart": 750,
+        "legit": 178,
+        "spam": 75
+      },
+      {
+        "range": "800-850",
+        "binStart": 800,
+        "legit": 177,
+        "spam": 59
+      },
+      {
+        "range": "850-900",
+        "binStart": 850,
+        "legit": 110,
+        "spam": 66
+      },
+      {
+        "range": "900-950",
+        "binStart": 900,
+        "legit": 110,
+        "spam": 54
+      },
+      {
+        "range": "950-1000+",
+        "binStart": 950,
+        "legit": 1011,
+        "spam": 404
+      }
+    ]
+  },
+  "topWords": {
+    "legit": [
+      {
+        "word": "enron",
+        "count": 25351
+      },
+      {
+        "word": "ect",
+        "count": 25185
+      },
+      {
+        "word": "submission",
+        "count": 24160
+      },
+      {
+        "word": "new",
+        "count": 14157
+      },
+      {
+        "word": "hou",
+        "count": 12050
+      },
+      {
+        "word": "message",
+        "count": 11527
+      },
+      {
+        "word": "subject",
+        "count": 11348
+      },
+      {
+        "word": "list",
+        "count": 11236
+      },
+      {
+        "word": "university",
+        "count": 11212
+      },
+      {
+        "word": "mail",
+        "count": 10042
+      },
+      {
+        "word": "python",
+        "count": 9956
+      },
+      {
+        "word": "time",
+        "count": 9906
+      },
+      {
+        "word": "use",
+        "count": 9375
+      },
+      {
+        "word": "wrote",
+        "count": 9265
+      },
+      {
+        "word": "added",
+        "count": 9135
+      },
+      {
+        "word": "like",
+        "count": 9125
+      },
+      {
+        "word": "information",
+        "count": 8948
+      },
+      {
+        "word": "sender",
+        "count": 8932
+      },
+      {
+        "word": "notes",
+        "count": 8701
+      },
+      {
+        "word": "know",
+        "count": 8175
+      }
+    ],
+    "spam": [
+      {
+        "word": "money",
+        "count": 10663
+      },
+      {
+        "word": "account",
+        "count": 10434
+      },
+      {
+        "word": "email",
+        "count": 9159
+      },
+      {
+        "word": "company",
+        "count": 8501
+      },
+      {
+        "word": "information",
+        "count": 7498
+      },
+      {
+        "word": "bank",
+        "count": 7104
+      },
+      {
+        "word": "business",
+        "count": 6775
+      },
+      {
+        "word": "mail",
+        "count": 6364
+      },
+      {
+        "word": "time",
+        "count": 5765
+      },
+      {
+        "word": "replica",
+        "count": 5559
+      },
+      {
+        "word": "new",
+        "count": 5430
+      },
+      {
+        "word": "free",
+        "count": 4911
+      },
+      {
+        "word": "contact",
+        "count": 4807
+      },
+      {
+        "word": "million",
+        "count": 4608
+      },
+      {
+        "word": "want",
+        "count": 4604
+      },
+      {
+        "word": "security",
+        "count": 4589
+      },
+      {
+        "word": "com",
+        "count": 4500
+      },
+      {
+        "word": "make",
+        "count": 4393
+      },
+      {
+        "word": "best",
+        "count": 4371
+      },
+      {
+        "word": "just",
+        "count": 4256
+      }
+    ]
+  },
+  "kerasExperiments": [
+    {
+      "id": "baseline",
+      "name": "Baseline (TextCNN)",
+      "change": "Reference: Conv1D(64, k=3,4,5) + GlobalMaxPool1D, letters only",
+      "architecture": "TextCNN (3/4/5-gram filters)",
+      "preprocessing": "Plain words only (cues=False)",
+      "params": 2077185,
+      "valF1Mean": 0.9895,
+      "valF1Std": 0.0004,
+      "seeds": [
+        0.9899,
+        0.9894,
+        0.9892
+      ],
+      "bestEpoch": 2,
+      "selected": true,
+      "insight": "Highest validation F1 and fastest training. 3\u20135 word convolutional filters act directly as phishing phrase detectors."
+    },
+    {
+      "id": "exp1",
+      "name": "Experiment 1 (BiLSTM)",
+      "change": "Architecture -> Bidirectional LSTM(64) with mask_zero=True",
+      "architecture": "BiLSTM (64x2 units)",
+      "preprocessing": "Plain words only (cues=False)",
+      "params": 2084609,
+      "valF1Mean": 0.989,
+      "valF1Std": 0.0005,
+      "seeds": [
+        0.9895,
+        0.9889,
+        0.9886
+      ],
+      "bestEpoch": 2,
+      "selected": false,
+      "insight": "Statistically tied (~1 std gap) at matched ~2.08M parameter count: sequential long-range context adds little over local phrases."
+    },
+    {
+      "id": "exp2",
+      "name": "Experiment 2 (TextCNN + Cues)",
+      "change": "Preprocessing -> Keep urltoken, emailtoken, numtoken, moneytoken, exclaimtoken",
+      "architecture": "TextCNN (3/4/5-gram filters)",
+      "preprocessing": "Words + 5 structural cue tokens (cues=True)",
+      "params": 2077185,
+      "valF1Mean": 0.9878,
+      "valF1Std": 0.0009,
+      "seeds": [
+        0.9887,
+        0.9878,
+        0.9869
+      ],
+      "bestEpoch": 3,
+      "selected": false,
+      "insight": "Slightly lower F1 (-0.0017): frequent structural cue tokens consume positions in the fixed 200-token input window."
+    }
+  ],
+  "finalEvaluation": {
+    "test": {
+      "accuracy": 0.986,
+      "precision": 0.986,
+      "recall": 0.987,
+      "f1": 0.986,
+      "rocAuc": 0.999,
+      "fpr": 0.015,
+      "total": 10066,
+      "cm": {
+        "tn": 4960,
+        "fp": 75,
+        "fn": 65,
+        "tp": 4966
+      }
+    },
+    "external": {
+      "accuracy": 0.857,
+      "precision": 0.652,
+      "recall": 0.949,
+      "f1": 0.773,
+      "rocAuc": 0.965,
+      "fpr": 0.175,
+      "total": 4780,
+      "cm": {
+        "tn": 3359,
+        "fp": 713,
+        "fn": 36,
+        "tp": 672
+      }
+    }
+  },
+  "thresholdSweep": {
+    "test": [
+      {
+        "threshold": 0.1,
+        "accuracy": 0.9646,
+        "precision": 0.9378,
+        "recall": 0.9952,
+        "f1": 0.9657,
+        "fpr": 0.0659,
+        "tp": 5007,
+        "tn": 4703,
+        "fp": 332,
+        "fn": 24
+      },
+      {
+        "threshold": 0.15,
+        "accuracy": 0.9685,
+        "precision": 0.9469,
+        "recall": 0.9926,
+        "f1": 0.9692,
+        "fpr": 0.0556,
+        "tp": 4994,
+        "tn": 4755,
+        "fp": 280,
+        "fn": 37
+      },
+      {
+        "threshold": 0.2,
+        "accuracy": 0.9713,
+        "precision": 0.9535,
+        "recall": 0.9909,
+        "f1": 0.9718,
+        "fpr": 0.0483,
+        "tp": 4985,
+        "tn": 4792,
+        "fp": 243,
+        "fn": 46
+      },
+      {
+        "threshold": 0.25,
+        "accuracy": 0.9731,
+        "precision": 0.9584,
+        "recall": 0.9891,
+        "f1": 0.9735,
+        "fpr": 0.0429,
+        "tp": 4976,
+        "tn": 4819,
+        "fp": 216,
+        "fn": 55
+      },
+      {
+        "threshold": 0.3,
+        "accuracy": 0.9738,
+        "precision": 0.9613,
+        "recall": 0.9873,
+        "f1": 0.9741,
+        "fpr": 0.0397,
+        "tp": 4967,
+        "tn": 4835,
+        "fp": 200,
+        "fn": 64
+      },
+      {
+        "threshold": 0.35,
+        "accuracy": 0.974,
+        "precision": 0.964,
+        "recall": 0.9847,
+        "f1": 0.9742,
+        "fpr": 0.0367,
+        "tp": 4954,
+        "tn": 4850,
+        "fp": 185,
+        "fn": 77
+      },
+      {
+        "threshold": 0.4,
+        "accuracy": 0.9734,
+        "precision": 0.9663,
+        "recall": 0.9809,
+        "f1": 0.9736,
+        "fpr": 0.0342,
+        "tp": 4935,
+        "tn": 4863,
+        "fp": 172,
+        "fn": 96
+      },
+      {
+        "threshold": 0.45,
+        "accuracy": 0.9738,
+        "precision": 0.9693,
+        "recall": 0.9785,
+        "f1": 0.9739,
+        "fpr": 0.031,
+        "tp": 4923,
+        "tn": 4879,
+        "fp": 156,
+        "fn": 108
+      },
+      {
+        "threshold": 0.5,
+        "accuracy": 0.9739,
+        "precision": 0.9717,
+        "recall": 0.9761,
+        "f1": 0.9739,
+        "fpr": 0.0284,
+        "tp": 4911,
+        "tn": 4892,
+        "fp": 143,
+        "fn": 120
+      },
+      {
+        "threshold": 0.55,
+        "accuracy": 0.974,
+        "precision": 0.9738,
+        "recall": 0.9742,
+        "f1": 0.974,
+        "fpr": 0.0262,
+        "tp": 4901,
+        "tn": 4903,
+        "fp": 132,
+        "fn": 130
+      },
+      {
+        "threshold": 0.6,
+        "accuracy": 0.9734,
+        "precision": 0.9749,
+        "recall": 0.9718,
+        "f1": 0.9733,
+        "fpr": 0.025,
+        "tp": 4889,
+        "tn": 4909,
+        "fp": 126,
+        "fn": 142
+      },
+      {
+        "threshold": 0.65,
+        "accuracy": 0.9725,
+        "precision": 0.9775,
+        "recall": 0.9672,
+        "f1": 0.9723,
+        "fpr": 0.0222,
+        "tp": 4866,
+        "tn": 4923,
+        "fp": 112,
+        "fn": 165
+      },
+      {
+        "threshold": 0.7,
+        "accuracy": 0.9722,
+        "precision": 0.9802,
+        "recall": 0.9638,
+        "f1": 0.9719,
+        "fpr": 0.0195,
+        "tp": 4849,
+        "tn": 4937,
+        "fp": 98,
+        "fn": 182
+      },
+      {
+        "threshold": 0.75,
+        "accuracy": 0.971,
+        "precision": 0.9821,
+        "recall": 0.9595,
+        "f1": 0.9706,
+        "fpr": 0.0175,
+        "tp": 4827,
+        "tn": 4947,
+        "fp": 88,
+        "fn": 204
+      },
+      {
+        "threshold": 0.8,
+        "accuracy": 0.969,
+        "precision": 0.9844,
+        "recall": 0.9531,
+        "f1": 0.9685,
+        "fpr": 0.0151,
+        "tp": 4795,
+        "tn": 4959,
+        "fp": 76,
+        "fn": 236
+      },
+      {
+        "threshold": 0.85,
+        "accuracy": 0.9651,
+        "precision": 0.9869,
+        "recall": 0.9428,
+        "f1": 0.9643,
+        "fpr": 0.0125,
+        "tp": 4743,
+        "tn": 4972,
+        "fp": 63,
+        "fn": 288
+      },
+      {
+        "threshold": 0.9,
+        "accuracy": 0.9575,
+        "precision": 0.989,
+        "recall": 0.9253,
+        "f1": 0.956,
+        "fpr": 0.0103,
+        "tp": 4655,
+        "tn": 4983,
+        "fp": 52,
+        "fn": 376
+      },
+      {
+        "threshold": 0.95,
+        "accuracy": 0.9393,
+        "precision": 0.9898,
+        "recall": 0.8877,
+        "f1": 0.936,
+        "fpr": 0.0091,
+        "tp": 4466,
+        "tn": 4989,
+        "fp": 46,
+        "fn": 565
+      }
+    ],
+    "external": [
+      {
+        "threshold": 0.1,
+        "accuracy": 0.7883,
+        "precision": 0.4101,
+        "recall": 0.9788,
+        "f1": 0.578,
+        "fpr": 0.2448,
+        "tp": 693,
+        "tn": 3075,
+        "fp": 997,
+        "fn": 15
+      },
+      {
+        "threshold": 0.15,
+        "accuracy": 0.8136,
+        "precision": 0.4415,
+        "recall": 0.976,
+        "f1": 0.608,
+        "fpr": 0.2146,
+        "tp": 691,
+        "tn": 3198,
+        "fp": 874,
+        "fn": 17
+      },
+      {
+        "threshold": 0.2,
+        "accuracy": 0.8291,
+        "precision": 0.4634,
+        "recall": 0.976,
+        "f1": 0.6285,
+        "fpr": 0.1965,
+        "tp": 691,
+        "tn": 3272,
+        "fp": 800,
+        "fn": 17
+      },
+      {
+        "threshold": 0.25,
+        "accuracy": 0.846,
+        "precision": 0.4901,
+        "recall": 0.9746,
+        "f1": 0.6522,
+        "fpr": 0.1763,
+        "tp": 690,
+        "tn": 3354,
+        "fp": 718,
+        "fn": 18
+      },
+      {
+        "threshold": 0.3,
+        "accuracy": 0.8588,
+        "precision": 0.5122,
+        "recall": 0.9746,
+        "f1": 0.6715,
+        "fpr": 0.1613,
+        "tp": 690,
+        "tn": 3415,
+        "fp": 657,
+        "fn": 18
+      },
+      {
+        "threshold": 0.35,
+        "accuracy": 0.8711,
+        "precision": 0.5359,
+        "recall": 0.9703,
+        "f1": 0.6905,
+        "fpr": 0.1461,
+        "tp": 687,
+        "tn": 3477,
+        "fp": 595,
+        "fn": 21
+      },
+      {
+        "threshold": 0.4,
+        "accuracy": 0.881,
+        "precision": 0.5565,
+        "recall": 0.9675,
+        "f1": 0.7065,
+        "fpr": 0.1341,
+        "tp": 685,
+        "tn": 3526,
+        "fp": 546,
+        "fn": 23
+      },
+      {
+        "threshold": 0.45,
+        "accuracy": 0.8906,
+        "precision": 0.5782,
+        "recall": 0.9661,
+        "f1": 0.7234,
+        "fpr": 0.1225,
+        "tp": 684,
+        "tn": 3573,
+        "fp": 499,
+        "fn": 24
+      },
+      {
+        "threshold": 0.5,
+        "accuracy": 0.8992,
+        "precision": 0.5996,
+        "recall": 0.9605,
+        "f1": 0.7383,
+        "fpr": 0.1115,
+        "tp": 680,
+        "tn": 3618,
+        "fp": 454,
+        "fn": 28
+      },
+      {
+        "threshold": 0.55,
+        "accuracy": 0.9071,
+        "precision": 0.6213,
+        "recall": 0.9548,
+        "f1": 0.7528,
+        "fpr": 0.1012,
+        "tp": 676,
+        "tn": 3660,
+        "fp": 412,
+        "fn": 32
+      },
+      {
+        "threshold": 0.6,
+        "accuracy": 0.9128,
+        "precision": 0.6384,
+        "recall": 0.9477,
+        "f1": 0.7629,
+        "fpr": 0.0933,
+        "tp": 671,
+        "tn": 3692,
+        "fp": 380,
+        "fn": 37
+      },
+      {
+        "threshold": 0.65,
+        "accuracy": 0.9182,
+        "precision": 0.6574,
+        "recall": 0.935,
+        "f1": 0.772,
+        "fpr": 0.0847,
+        "tp": 662,
+        "tn": 3727,
+        "fp": 345,
+        "fn": 46
+      },
+      {
+        "threshold": 0.7,
+        "accuracy": 0.9272,
+        "precision": 0.6883,
+        "recall": 0.9294,
+        "f1": 0.7909,
+        "fpr": 0.0732,
+        "tp": 658,
+        "tn": 3774,
+        "fp": 298,
+        "fn": 50
+      },
+      {
+        "threshold": 0.75,
+        "accuracy": 0.9341,
+        "precision": 0.7148,
+        "recall": 0.9237,
+        "f1": 0.8059,
+        "fpr": 0.0641,
+        "tp": 654,
+        "tn": 3811,
+        "fp": 261,
+        "fn": 54
+      },
+      {
+        "threshold": 0.8,
+        "accuracy": 0.9421,
+        "precision": 0.7486,
+        "recall": 0.9167,
+        "f1": 0.8241,
+        "fpr": 0.0535,
+        "tp": 649,
+        "tn": 3854,
+        "fp": 218,
+        "fn": 59
+      },
+      {
+        "threshold": 0.85,
+        "accuracy": 0.9496,
+        "precision": 0.7893,
+        "recall": 0.8997,
+        "f1": 0.8409,
+        "fpr": 0.0417,
+        "tp": 637,
+        "tn": 3902,
+        "fp": 170,
+        "fn": 71
+      },
+      {
+        "threshold": 0.9,
+        "accuracy": 0.9544,
+        "precision": 0.8267,
+        "recall": 0.8757,
+        "f1": 0.8505,
+        "fpr": 0.0319,
+        "tp": 620,
+        "tn": 3942,
+        "fp": 130,
+        "fn": 88
+      },
+      {
+        "threshold": 0.95,
+        "accuracy": 0.9569,
+        "precision": 0.8803,
+        "recall": 0.8206,
+        "f1": 0.8494,
+        "fpr": 0.0194,
+        "tp": 581,
+        "tn": 3993,
+        "fp": 79,
+        "fn": 127
+      }
+    ]
+  },
+  "samples": [
+    {
+      "id": "nazario_1_0",
+      "title": "Account Verification Credential Phish",
+      "category": "Phishing (Nazario)",
+      "source": "Nazario",
+      "label": 1,
+      "text": "Verify Your Account Business with cPanel & WHM Dear client, Our Technical Services Department are carrying out a planned software upgrade. Please login to re-confirm your account. To login, please click the link below: login.cPanel.net This instruction has been sent to all our customers and is obligatory to follow. Thank you, Customers Support Service. Company Products Support Resources 2015 All Rights Reserved / Legal Notices / Privacy Policy",
+      "note": "Classic credential-harvesting phishing email from the Nazario phishing corpus targeting banking/account login."
+    },
+    {
+      "id": "nigerian_fraud_1_1",
+      "title": "419 Foreign Funds Transfer Proposal",
+      "category": "Advance-Fee Scam (419)",
+      "source": "Nigerian_Fraud",
+      "label": 1,
+      "text": "YOUR URGENT RESPONSE IS NEEDED. FROM DR.CHARLES JIDEOFORNNPC TOWERS IKOYILAGOS-NIGERIA Hello, Good day, I am the Chairman of the Contract Award Committee, FederalMinistry of Petroleum Resources, Nigeria I am in search ofan agent to assist us in the transfer of (US$30,4M) THIRTYMILLION, FOUR HUNDRED THOUSAND UNITED STATES DOLLARS.($USD30,400,000) And subsequent investment in properties in yourcountry.You will be required to (1) Assist in the transfer of the said sum (2) Advise on lucrative areas for investment (3) Assist us in purchase of properties. If you decide to render your service to us in this regard,20% of the total sum will be offerred to you. Pls, quicklyget back to me. thanks Respectfully. DR.CHARLES JIDEOFOR Chairman Contract Award Committee {CCAC} -----------------------------------------------------------------------Deja de trabajar para beneficiar a tu jefe. TRABAJA PARA TI Y DESDE CASA. urltoken",
+      "note": "Classic advance-fee fraud template from Nigerian_Fraud seeking confidential bank transfer assistance."
+    },
+    {
+      "id": "ceas_08_1_2",
+      "title": "Online Pharmacy & Luxury Replica Spam",
+      "category": "Commercial Spam (CEAS_08)",
+      "source": "CEAS_08",
+      "label": 1,
+      "text": "Ravishing Bvlgari watches at Replica Classics Best IWC replica watches at Replica Classics Replica watches, pens, bags and more... Cheap luxury gifts ... Looking for a perfect gift ? Get a Rolex. urltoken",
+      "note": "Short promotional spam from CEAS_08; phishing/spam emails in training average 158 words (median 64)."
+    },
+    {
+      "id": "enron_1_3",
+      "title": "Financial Offer / Investment Solicitation",
+      "category": "Spam in Enron Corpus",
+      "source": "Enron",
+      "label": 1,
+      "text": "business ideas : march 2005 hows it going looking for a new way to generate income easily with the explosion of the online world come new opportunities you no longer need tons of cash to reach a large audience you can run an online casiino from your home nothing fancy is needed , just a computer and a little money down telephone 1 - 877 - 800 - 5085 extention 315 to get set up chapel vampire altruism bunk sagacity",
+      "note": "Unsolicited marketing email captured inside the Enron dataset."
+    },
+    {
+      "id": "enron_0_4",
+      "title": "Enron Energy Trading Operations Memo",
+      "category": "Corporate Legit (Enron)",
+      "source": "Enron",
+      "label": 0,
+      "text": "revisions - march wellhead estimate bob , here are some revisions to the march wellhead production estimate resulting from the pre - nom meeting held this morning . revisions : counterparty mtr no . prev nom curr nom sitara no . louis dreyfus ( frmly costilla ) 9724 29 / d 4 , 000 / d numtoken north central corp 9767 560 / d 0 numtoken north central corp 6296 1 , 637 / d 1 , 800 / d numtoken prize energy resources 4965 78 / d 2 , 000 / d numtoken bass enterprises ( frmly richardson ) 9807 7 , 025 / d 9 , 000 / d numtoken swift energy 9636 34 / d 0 numtoken crosstex energy 9858 8 , 637 / d 8 , 500 / d numtoken new production : wagner & brown , ltd . 6589 0 8 , 000 / d n / a the houston exploration co . 9696 0 6 , 000 / d n / a stone energy corp 9696 0 4 , 000 / d n / a hesco gathering oil co . 9876 0 1 , 000 / d n / a wheeler operating co . 9879 0 1 , 000 / d n / a safari production co . 4594 0 400 / d n / a helmerich i ' d like for your sitara position to be consistent with the final number i ' ll provide to darren . thanks , vlt x - 6353",
+      "note": "Authentic internal corporate correspondence from Enron."
+    },
+    {
+      "id": "ceas_08_0_5",
+      "title": "Open-Source Mailing List Technical Reply",
+      "category": "Technical Legit (CEAS_08)",
+      "source": "CEAS_08",
+      "label": 0,
+      "text": "Re: [spambayes-dev] [patches] IMAP and train-to-exhaustion Dave> I've been working on some changes that allow me to use tte.py on Dave> messages stored on my IMAP server. It seems to be working. Any Dave> interest? Sure. Can you submit a patch to the SF tracker and assign it to me (SF username: montanaro)? Thx, Skip _______________________________________________ spambayes-dev mailing list emailtoken urltoken",
+      "note": "Technical developer mailing list message with masked emailtoken and urltoken references."
+    },
+    {
+      "id": "ling_0_6",
+      "title": "Computational Linguistics Conference CFP",
+      "category": "Academic Legit (Ling)",
+      "source": "Ling",
+      "label": 0,
+      "text": "email address for w . dressler colleagues - we are trying to contact wolfgang dressler of vienna via email . does anyone know his address ( we have not been able to find it on the internet so far ) . thanks ! jb lowe - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | john b . lowe , ph . d . | sino - tibetan etymological dictionary and | | department of linguistics | thesaurus project ( stedt ) : 510-643 - 9910 | | university of california | comparative bantu online dictionary | | 2337 dwinelle hall | project ( cbold ) : 510-643 - 5623 | | berkeley , ca numtoken -2650 | fax : 510-643 - 9911 | | \" tat tvam asi \" | home : : 510-848 - 0651 | - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -",
+      "note": "Academic call-for-papers / research announcement from the Ling-Spam corpus (84% legitimate)."
+    },
+    {
+      "id": "spamassasin_0_7",
+      "title": "Domain-Shift Case: Legit Yahoo! Groups Post",
+      "category": "Unseen Source Edge Case",
+      "source": "SpamAssasin",
+      "label": 0,
+      "text": "[zzzzteana] Re: Cincinnati Group Wants To Stamp Out Hotel Sex Movies > >> (CNSNews.com) - A pro-family group in Cincinnati that has pressured >> two area hotels to stop showing adult pay-per-view movies has vowed >to >> expand its grass- roots campaign nationwide. > > >Quite right. And while they're at it, they can get that bunch of >religious nuts to stop sneaking their book of hate and intolerence >into the bedside cabinets, you know, that one with all the telephone >humbers in it. > >Oh, and the Gideon Society can take their bibles back as well. > >RobinH > What are you talking about??? That book is where all the best free porn is!! Piece of trivia: the thing is so pithy it floats!! -- Fel urltoken Weird Page: urltoken [Non-text portions of this message have been removed] ------------------------ Yahoo! Groups Sponsor ---------------------~--> 4 DVDs Free +s&p Join Now urltoken ---------------------------------------------------------------------~-> To unsubscribe from this group, send an email to: emailtoken Your use of Yahoo! Groups is subject to urltoken",
+      "note": "Held-out SpamAssasin legitimate email containing a promotional '4 DVDs Free Join Now' mailing-list footer that triggers false alarms."
+    },
+    {
+      "id": "spamassasin_0_8",
+      "title": "SpamAssasin Technical Linux Discussion",
+      "category": "Unseen Source Legit",
+      "source": "SpamAssasin",
+      "label": 0,
+      "text": "[ILUG] Re: Problems with RAID1 on cobalt raq3 On Mon, Aug 19, 2002 at 03:08:16PM +0100, John P. Looney mentioned: > This is likely because to get it to boot, like the cobalt, I'm actually > passing root=/dev/hda5 to the kernel, not /dev/md0. Just to solve this...the reason I was booting the box with root=/dev/hda5, not /dev/md0 was because /dev/md0 wasn't booting - it would barf with 'can't find init'. It turns out that this is because I was populating md0 with tar. Which seems to have 'issues' with crosslinked files - for instance, it was trying to make a hard link of glibc.so to hda - and failing. It was only as I did it again with a friend present, that he spotted the errors, and queried them. We noticed that the hard linked files just didn't exist on the new rootfs. When we duplicated the filesystems with dump instead of tar, it worked fine, I was able to tell lilo to use root=/dev/md0 and everything worked. Woohoo. Kate -- Irish Linux Users' Group: ilug@linux.ie urltoken for (un)subscription information. List maintainer: listmaster@linux.ie",
+      "note": "Held-out SpamAssasin legitimate Linux technical thread never seen during training."
+    },
+    {
+      "id": "spamassasin_1_9",
+      "title": "SpamAssasin Unseen Mortgage / Cash Offer",
+      "category": "Unseen Source Spam",
+      "source": "SpamAssasin",
+      "label": 1,
+      "text": "wives and girlfriends cheating and whoring around Click Here Now ! Simply Amateur Just like the girl next door. XXX Free Tour ! First time photos !Sneeky hidden cams !Nude exibitionists !Cheating Wives and Girlfriends ! Click here to be removed",
+      "note": "Held-out SpamAssasin spam message correctly detected despite zero SpamAssasin emails in training."
+    }
+  ]
+}
