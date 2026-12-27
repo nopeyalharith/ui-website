@@ -1,5 +1,7 @@
 # PhishLens DL — SAIA2153 Phishing & Spam Email Detection UI
 
+**Live Demo:** [https://nopeyalharith.github.io/ui-website/](https://nopeyalharith.github.io/ui-website/)
+
 Interactive web UI and live neural phrase-inspection studio built for the **SAIA2153 Deep Learning Group Project** ([luqmanks/deep-learning-group-project](https://github.com/luqmanks/deep-learning-group-project)).
 
 ## Highlights

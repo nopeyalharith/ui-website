@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/components/datasetexplorer.tsx","./src/components/experimentslab.tsx","./src/components/generalizationlab.tsx","./src/components/herosection.tsx","./src/components/livescanner.tsx","./src/components/navbar.tsx","./src/engine/inference.ts","./src/engine/preprocessing.ts"],"version":"5.7.3"}
