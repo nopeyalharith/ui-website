@@ -12,6 +12,7 @@ export default defineConfig({
         manualChunks: {
           'ml-weights': ['./src/data/modelWeights.json'],
           'dataset-stats': ['./src/data/datasetStats.json'],
+          'vendor-motion-3d': ['three', 'gsap', '@gsap/react'],
         },
       },
     },

@@ -2,24 +2,91 @@
 
 @layer base {
   :root {
-    --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Semantic Surface & Ink Tokens (UI UX Pro Max + Impeccable >= 4.5:1 floor) */
+    --bg-void: #06080d;
+    --bg-surface: #0b1018;
+    --bg-elevated: #101724;
+    --bg-recessed: #070a10;
+
+    --ink-primary: #f4f7fb;
+    --ink-secondary: #b8c4d6;
+    --ink-tertiary: #8494ac;
+
+    --line-subtle: rgba(180, 198, 226, 0.11);
+    --line-strong: rgba(180, 198, 226, 0.36);
+    --fg-corner: 14px;
+
+    --signal-cyan: #38bdf8;
+    --signal-legit: #34d399;
+    --signal-threat: #fb7185;
+    --signal-warn: #fbbf24;
+
+    /* Emil Kowalski Design Engineering Motion Curves */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   html {
     font-family: var(--font-sans);
+    background-color: var(--bg-void);
+    color: var(--ink-primary);
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
   }
 
-  code, pre, .font-mono {
+  code,
+  pre,
+  .font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Mobile-Native baseline: immediate tap, no button label selection, no iOS input zoom */
+  button,
+  a,
+  [role="button"],
+  [role="tab"],
+  input[type="range"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"],
+  [role="tab"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Accessible themed keyboard focus ring (Impeccable Craft Floor) */
+  :focus-visible {
+    outline: 2px solid var(--signal-cyan);
+    outline-offset: 2px;
   }
 }
 
@@ -27,28 +94,173 @@
   font-variant-numeric: tabular-nums;
 }
 
-.bg-grid-pattern {
-  background-size: 32px 32px;
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+/* Safe-area header & footer utilities */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
-/* Custom sleek scrollbar */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Tactile button press feedback (Emil Kowalski: 140ms ease-out, scale 0.97) */
+.tactile-btn {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+.tactile-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tactile-lift:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* Meng To Framed Grid Layout + Subtle Architectural Diagonal Tension */
+.observatory-canvas {
+  background-color: var(--bg-void);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.055), transparent 55%),
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 15px,
+      rgba(148, 163, 184, 0.018) 15px 16px
+    );
+}
+
+/* Framed Instrument Panel with L-Shaped Corner Brackets */
+.instrument-frame {
+  position: relative;
+  border: 1px solid var(--line-subtle);
+  border-radius: 14px;
+  background-color: var(--bg-surface);
+  box-shadow:
+    0px 0px 0px 1px rgba(0, 0, 0, 0.24),
+    0px 2px 4px -1px rgba(0, 0, 0, 0.32),
+    0px 10px 24px -8px rgba(0, 0, 0, 0.42);
+}
+
+.frame-brackets::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(var(--line-strong), var(--line-strong)) left top / var(--fg-corner) 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) left top / 1px var(--fg-corner) no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) right top / var(--fg-corner) 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) right top / 1px var(--fg-corner) no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) left bottom / var(--fg-corner) 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) left bottom / 1px var(--fg-corner) no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) right bottom / var(--fg-corner) 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) right bottom / 1px var(--fg-corner) no-repeat;
+  opacity: 0.72;
+}
+
+/* Meng To Gradient Border Flashlight Overlay (pointer-gated) */
+.flashlight-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--fl-opacity, 0);
+  transition: opacity 220ms var(--ease-out);
+  background: radial-gradient(
+    260px circle at var(--fl-x, -999px) var(--fl-y, -999px),
+    rgba(56, 189, 248, 0.075),
+    transparent 72%
+  );
+}
+
+.flashlight-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    220px circle at var(--fl-x, -999px) var(--fl-y, -999px),
+    rgba(125, 211, 252, 0.55),
+    rgba(56, 189, 248, 0.16) 45%,
+    transparent 75%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .flashlight-overlay {
+    display: none;
+  }
+}
+
+/* Horizontal snap strip for mobile-native touch scrolling */
+.snap-strip {
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.snap-strip > * {
+  scroll-snap-align: start;
+}
+
+/* Reduced Motion Respect (Emil Kowalski + GSAP + Impeccable) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tactile-btn,
+  .flashlight-overlay {
+    transition-duration: 0.01ms !important;
+  }
+
+  .tactile-btn:active:not(:disabled),
+  .tactile-lift:hover {
+    transform: none !important;
+  }
+}
+
+/* Custom sleek dark scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090d14;
+  background: #06080d;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #1c2638;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #2c3b55;
 }
