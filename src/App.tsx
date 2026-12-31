@@ -1,134 +1,134 @@
-import React, { useRef, useState } from 'react';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
-import { BookOpen, ExternalLink } from 'lucide-react';
-import { Navbar, type ActiveTab } from './components/Navbar';
-import { HeroSection } from './components/HeroSection';
-import { LiveScanner, INITIAL_DEMO_PRESET } from './components/LiveScanner';
-import { DatasetExplorer } from './components/DatasetExplorer';
-import { ExperimentsLab } from './components/ExperimentsLab';
-import { GeneralizationLab } from './components/GeneralizationLab';
-import { useGlobalFlashlight } from './components/FlashlightFrame';
-import { analyzeEmail, type ModelPrediction } from './engine/inference';
+import { useEffect, useState } from 'react';
+import { loadModel, predict, type Model } from './engine/model';
 
-gsap.registerPlugin(useGSAP);
-
-export const App: React.FC = () => {
-  useGlobalFlashlight();
-
-  const [activeTab, setActiveTab] = useState<ActiveTab>('scanner');
-  const [scannerPreset, setScannerPreset] = useState<{
-    subject: string;
-    body: string;
-    note?: string;
-    source?: string;
-    label?: number;
-  } | null>(null);
-
-  const [livePrediction, setLivePrediction] = useState<ModelPrediction>(() => {
-    return analyzeEmail(INITIAL_DEMO_PRESET.subject ?? '', INITIAL_DEMO_PRESET.text, 0.5).baseline;
-  });
-
-  const panelWrapRef = useRef<HTMLDivElement | null>(null);
-
-  useGSAP(
-    () => {
-      const el = panelWrapRef.current;
-      if (!el) return;
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce) {
-        gsap.fromTo(el, { autoAlpha: 0.65 }, { autoAlpha: 1, duration: 0.14, ease: 'none' });
-      } else {
-        gsap.fromTo(
-          el,
-          { autoAlpha: 0, y: 8 },
-          { autoAlpha: 1, y: 0, duration: 0.24, ease: 'power3.out', clearProps: 'transform' }
-        );
-      }
-    },
-    { dependencies: [activeTab] }
-  );
-
-  const handleSendToScanner = (preset: {
-    subject: string;
-    body: string;
-    note: string;
-    source: string;
-    label: number;
-  }) => {
-    setScannerPreset({ ...preset });
-    setLivePrediction(analyzeEmail(preset.subject, preset.body, 0.5).baseline);
-    setActiveTab('scanner');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-  };
-
-  return (
-    <div className="min-h-screen flex flex-col observatory-canvas text-[var(--ink-primary)]">
-      <Navbar activeTab={activeTab} onSelectTab={setActiveTab} />
-      <HeroSection
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        livePrediction={livePrediction}
-      />
-
-      <main
-        id="workspace-main"
-        className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8"
-      >
-        <div ref={panelWrapRef} role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
-          {activeTab === 'scanner' && (
-            <LiveScanner
-              externalPreset={scannerPreset}
-              onPredictionChange={setLivePrediction}
-            />
-          )}
-          {activeTab === 'dataset' && (
-            <DatasetExplorer onSendToScanner={handleSendToScanner} />
-          )}
-          {activeTab === 'experiments' && <ExperimentsLab />}
-          {activeTab === 'generalization' && <GeneralizationLab />}
-        </div>
-      </main>
-
-      <footer className="border-t border-[var(--line-subtle)] bg-[#05070B] mt-12 safe-bottom">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 text-xs text-[var(--ink-secondary)]">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="flex items-center gap-2 text-[var(--ink-primary)] font-semibold">
-              <BookOpen className="w-3.5 h-3.5 text-sky-400 shrink-0" aria-hidden="true" />
-              <span>SAIA2153 Deep Learning Group Project — PhishLens DL Observatory</span>
-            </div>
-            <p className="text-xs text-[var(--ink-tertiary)] leading-relaxed">
-              Corpus Benchmark: A. Al-Subaiey et al., &ldquo;Novel interpretable and robust
-              web-based AI platform for phishing email detection,&rdquo; arXiv:2405.11619, 2024
-              (CEAS_08, Enron, Ling, Nazario, Nigerian_Fraud, SpamAssasin).
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4 shrink-0">
-            <a
-              href="https://github.com/luqmanks/deep-learning-group-project"
-              target="_blank"
-              rel="noreferrer"
-              className="tactile-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--line-subtle)] bg-[#0B1018] hover:border-sky-400/40 text-[var(--ink-primary)]"
-            >
-              <span>ML Pipeline Repo</span>
-              <ExternalLink className="w-3 h-3 text-[var(--ink-tertiary)]" aria-hidden="true" />
-            </a>
-            <a
-              href="https://github.com/nopeyalharith/ui-website"
-              target="_blank"
-              rel="noreferrer"
-              className="tactile-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--line-subtle)] bg-[#0B1018] hover:border-sky-400/40 text-[var(--ink-primary)]"
-            >
-              <span>UI Observatory Repo</span>
-              <ExternalLink className="w-3 h-3 text-[var(--ink-tertiary)]" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
+// MOCK DATA: used only while no trained model is exported. It disappears on its own once the model loads.
+// After training: delete SAMPLE_RESULT if you do not want any mock left in the submitted code.
+const SAMPLE = {
+  subject: 'Your account will be suspended',
+  body: 'Dear customer,\n\nWe noticed unusual activity on your account. Please verify your account within 24 hours, or it will be permanently closed.\n\nClick here to confirm your password: http://secure-login.example.com\n\nSecurity Team',
+};
+const SAMPLE_RESULT: ReturnType<typeof predict> = {
+  prob: 0.97, words: 40,
+  spam: [
+    { text: 'verify your account', push: 3.1, without: 0.71 },
+    { text: 'click here to confirm', push: 2.2, without: 0.84 },
+    { text: 'will be permanently closed', push: 1.3, without: 0.92 },
+  ],
+  legit: [{ text: 'we noticed unusual activity', push: -0.4, without: 0.98 }],
 };
 
-export default App;
+// Highlights the flagged phrases inside the original message
+function marked(text: string, phrases: string[], active: string) {
+  if (!phrases.length) return text;
+  const pattern = phrases.map((p) => p.split(' ').join('[^a-z]+')).join('|');
+  const words = (v: string) => v.toLowerCase().match(/[a-z]+/g)?.join(' ');
+  return text.split(new RegExp(`\\b(${pattern})\\b`, 'gi')).map((part, i) => {
+    if (!(i % 2)) return part;
+    const n = phrases.findIndex((p) => words(p) === words(part));
+    return <mark key={i} className={phrases[n] === active ? 'on' : ''}>{part}<sup>{n + 1}</sup></mark>;
+  });
+}
+
+export default function App() {
+  const [model, setModel] = useState<Model | null>(null);
+  const [status, setStatus] = useState('Loading the model…');
+  const [subject, setSubject] = useState(SAMPLE.subject);
+  const [body, setBody] = useState(SAMPLE.body);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState<ReturnType<typeof predict> | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [active, setActive] = useState('');
+
+  useEffect(() => {
+    loadModel()
+      .then((m) => { setModel(m); setStatus(m ? '' : 'The model is still being trained, so checking is not available yet.'); })
+      .catch((e: Error) => setStatus(e.message));
+  }, []);
+
+  const edit = (set: (v: string) => void, v: string) => { set(v); setResult(null); setError(''); setEditing(true); };
+
+  async function upload(file?: File) {
+    if (!file) return;
+    if (!/\.(txt|eml)$/i.test(file.name)) return setError('Choose a .txt or .eml file.');
+    if (file.size > 1_000_000) return setError('That file is over 1 MB. Choose a smaller one.');
+    edit(setBody, await file.text());
+  }
+
+  function check() {
+    if (!model) return;
+    const r = predict(model, subject, body);
+    if (r.words < 3) { setResult(null); return setError('Enter at least 3 English words. Images and encoded attachments cannot be read.'); }
+    setError(''); setResult(r); setEditing(false);
+  }
+
+  const isMock = !model && !editing;
+  const shown = isMock ? SAMPLE_RESULT : result;
+  const reset = () => { setSubject(SAMPLE.subject); setBody(SAMPLE.body); setResult(null); setError(''); setEditing(false); };
+
+  return (
+    <main>
+      <header>
+        <div><h1>Inbox Inspector</h1><p>Check an email before you trust it.</p></div>
+      </header>
+
+      <div className="input">
+        <h2>{shown && !editing ? 'Email being checked' : 'Paste your email'}</h2>
+        <label className="subject">Subject
+          <input value={subject} onChange={(e) => edit(setSubject, e.target.value)} />
+        </label>
+        {shown && !editing ? (
+          <div className="message" aria-label="Message" tabIndex={0}>{marked(body, shown.spam.map((f) => f.text), active)}</div>
+        ) : (
+          <textarea aria-label="Message" placeholder="Paste the email here" value={body} onChange={(e) => edit(setBody, e.target.value)} />
+        )}
+        {error && <p className="error" role="alert">{error}</p>}
+        {!model && <p className="hint">{status} {isMock && 'You are seeing a sample.'}</p>}
+        <div className="actions">
+          <button className="primary" disabled={!model} onClick={check}>Check email</button>
+          {shown && !editing
+            ? <button className="link" onClick={() => { setEditing(true); setResult(null); }}>Edit email</button>
+            : <button className="link" onClick={reset}>{model ? 'Use sample email' : 'Show sample'}</button>}
+          <button className="link" onClick={() => { edit(setSubject, ''); setBody(''); }}>Clear</button>
+          <label className="link">Upload .txt or .eml
+            <input type="file" accept=".txt,.eml" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
+          </label>
+        </div>
+      </div>
+      <div className="output" aria-live="polite">
+        {shown ? (<>
+          {isMock && <p className="sample">Sample result, not from the model</p>}
+          <div className="verdict">
+            <div className="postmark" aria-hidden="true"><strong>{Math.round(shown.prob * 100)}%</strong><span>spam</span></div>
+            <div>
+              <h2>{shown.prob > 0.5 ? 'Likely spam' : 'Looks legitimate'}</h2>
+              <p>{shown.prob > 0.5 ? 'Don’t click links or share passwords.' : 'Still check the sender before you reply.'}</p>
+            </div>
+          </div>
+          <div className="scale" role="img" aria-label={`Spam score ${Math.round(shown.prob * 100)} out of 100`}>
+            <i style={{ left: `${shown.prob * 100}%` }} />
+          </div>
+          <div className="ends"><span>Legitimate</span><span>50</span><span>Spam</span></div>
+          {([['Why it looks like spam', shown.spam], ['What counts in its favour', shown.legit]] as const).map(([title, list]) => list.length > 0 && (
+            <div key={title} className="evidence">
+              <h3>{title}<small>Score without it</small></h3>
+              <ul>{list.map((f) => (
+                <li key={f.text} tabIndex={0} onMouseEnter={() => setActive(f.text)} onMouseLeave={() => setActive('')} onFocus={() => setActive(f.text)} onBlur={() => setActive('')}>
+                  <i>{list === shown.spam ? shown.spam.indexOf(f) + 1 : '✓'}</i>
+                  <b>{f.text}</b>
+                  <span>{Math.round(f.without * 100)}%</span>
+                </li>
+              ))}</ul>
+            </div>
+          ))}
+          <p className="note">Reads the first 200 words only. The sender is not checked, and the result can be wrong.</p>
+        </>) : (
+          <div className="empty">
+            <div className="postmark" aria-hidden="true">?</div>
+            <h2>No email checked yet</h2>
+            <p>Paste an email or upload a file, then press “Check email”. The verdict and the reasons will appear here.</p>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
