@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { loadModel, predict, type Model } from './engine/model';
+import { cleanText, tokenize, MAX_LEN } from './engine/preprocessing';
 
 // MOCK DATA: used only while no trained model is exported. It disappears on its own once the model loads.
 // After training: delete SAMPLE_RESULT if you do not want any mock left in the submitted code.
@@ -63,6 +64,12 @@ export default function App() {
 
   const isMock = !model && !editing;
   const shown = isMock ? SAMPLE_RESULT : result;
+  // Facts read from the email itself (not predictions)
+  const cleaned = cleanText(subject, body);
+  const count = (token: string) => cleaned.split(token).length - 1;
+  const words = tokenize(cleaned).length;
+  const sure = !shown ? '' : Math.abs(shown.prob - 0.5) > 0.4 ? 'High' : Math.abs(shown.prob - 0.5) > 0.2 ? 'Medium' : 'Low';
+  const biggest = shown ? Math.max(0.01, ...[...shown.spam, ...shown.legit].map((f) => Math.abs(shown.prob - f.without))) : 1;
   const reset = () => { setSubject(SAMPLE.subject); setBody(SAMPLE.body); setResult(null); setError(''); setEditing(false); };
 
   return (
@@ -101,6 +108,7 @@ export default function App() {
             <div className="postmark" aria-hidden="true"><strong>{Math.round(shown.prob * 100)}%</strong><span>spam</span></div>
             <div>
               <h2>{shown.prob > 0.5 ? 'Likely spam' : 'Looks legitimate'}</h2>
+              <p><b>{sure} confidence</b></p>
               <p>{shown.prob > 0.5 ? 'Don’t click links or share passwords.' : 'Still check the sender before you reply.'}</p>
             </div>
           </div>
@@ -116,11 +124,17 @@ export default function App() {
                   <i>{list === shown.spam ? shown.spam.indexOf(f) + 1 : '✓'}</i>
                   <b>{f.text}</b>
                   <span>{Math.round(f.without * 100)}%</span>
+                  <u aria-hidden="true" style={{ width: `${(Math.abs(shown.prob - f.without) / biggest) * 100}%` }} />
                 </li>
               ))}</ul>
             </div>
           ))}
-          <p className="note">Reads the first 200 words only. The sender is not checked, and the result can be wrong.</p>
+          <dl>
+            <div><dt>Words read</dt><dd>{Math.min(words, MAX_LEN)}<small> of {words}</small></dd></div>
+            <div><dt>Links</dt><dd>{count('urltoken')}</dd></div>
+            <div><dt>Email addresses</dt><dd>{count('emailtoken')}</dd></div>
+          </dl>
+          <p className="note">Bars show how much each phrase changes the score. Only the first 200 words are read. The sender is not checked, and the result can be wrong.</p>
         </>) : (
           <div className="empty">
             <div className="postmark" aria-hidden="true">?</div>
