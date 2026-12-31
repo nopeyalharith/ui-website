@@ -75,7 +75,7 @@ export default function App() {
   return (
     <main>
       <header>
-        <div><h1>Inbox Inspector</h1><p>Check an email before you trust it.</p></div>
+        <div><h1>Inbox Inspector</h1><p>Check an email for spam or phishing before you trust it.</p></div>
       </header>
 
       <div className="input">
@@ -105,25 +105,25 @@ export default function App() {
         {shown ? (<>
           {isMock && <p className="sample">Sample result, not from the model</p>}
           <div className="verdict">
-            <div className="postmark" aria-hidden="true"><strong>{Math.round(shown.prob * 100)}%</strong><span>spam</span></div>
+            <div className="postmark" aria-hidden="true"><strong>{Math.round(shown.prob * 100)}%</strong><span>risk</span></div>
             <div>
-              <h2>{shown.prob > 0.5 ? 'Likely spam' : 'Looks legitimate'}</h2>
+              <h2>{shown.prob > 0.5 ? 'Likely spam or phishing' : 'Looks legitimate'}</h2>
               <p><b>{sure} confidence</b></p>
               <p>{shown.prob > 0.5 ? 'Don’t click links or share passwords.' : 'Still check the sender before you reply.'}</p>
             </div>
           </div>
-          <div className="scale" role="img" aria-label={`Spam score ${Math.round(shown.prob * 100)} out of 100`}>
+          <div className="scale" role="img" aria-label={`Spam or phishing score ${Math.round(shown.prob * 100)} out of 100`}>
             <i style={{ left: `${shown.prob * 100}%` }} />
           </div>
-          <div className="ends"><span>Legitimate</span><span>50</span><span>Spam</span></div>
-          {([['Why it looks like spam', shown.spam], ['What counts in its favour', shown.legit]] as const).map(([title, list]) => list.length > 0 && (
+          <div className="ends"><span>Legitimate</span><span>50</span><span>Spam or phishing</span></div>
+          {([['Why it looks suspicious', shown.spam], ['What counts in its favour', shown.legit]] as const).map(([title, list]) => list.length > 0 && (
             <div key={title} className="evidence">
-              <h3>{title}<small>Score without it</small></h3>
+              <h3>{title}<small>{list === shown.spam ? 'Points added' : 'Points taken off'}</small></h3>
               <ul>{list.map((f) => (
                 <li key={f.text} tabIndex={0} onMouseEnter={() => setActive(f.text)} onMouseLeave={() => setActive('')} onFocus={() => setActive(f.text)} onBlur={() => setActive('')}>
                   <i>{list === shown.spam ? shown.spam.indexOf(f) + 1 : '✓'}</i>
                   <b>{f.text}</b>
-                  <span>{Math.round(f.without * 100)}%</span>
+                  <span>{f.push > 0 ? '+' : '−'}{Math.abs(Math.round(shown.prob * 100) - Math.round(f.without * 100))}</span>
                   <u aria-hidden="true" style={{ width: `${(Math.abs(shown.prob - f.without) / biggest) * 100}%` }} />
                 </li>
               ))}</ul>
@@ -134,7 +134,7 @@ export default function App() {
             <div><dt>Links</dt><dd>{count('urltoken')}</dd></div>
             <div><dt>Email addresses</dt><dd>{count('emailtoken')}</dd></div>
           </dl>
-          <p className="note">Bars show how much each phrase changes the score. Only the first 200 words are read. The sender is not checked, and the result can be wrong.</p>
+          <p className="note">Points show how far the score moves if that phrase is removed. Only the first 200 words are read. The sender is not checked, it can be wrong, and it does not tell spam and phishing apart.</p>
         </>) : (
           <div className="empty">
             <div className="postmark" aria-hidden="true">?</div>
