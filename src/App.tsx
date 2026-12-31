@@ -18,6 +18,20 @@ const SAMPLE_RESULT: ReturnType<typeof predict> = {
   legit: [{ text: 'we noticed unusual activity', push: -0.4, without: 0.98 }],
 };
 
+// Real results from an EARLIER data pipeline (ML README). The export replaces them with the final model's.
+const EARLIER = {
+  test: { accuracy: 0.986, precision: 0.986, recall: 0.987, f1: 0.986, roc_auc: 0.999, false_alarm: 0.015 },
+  external: { accuracy: 0.857, precision: 0.652, recall: 0.949, f1: 0.773, roc_auc: 0.965, false_alarm: 0.175 },
+};
+const METRICS = [
+  ['accuracy', 'Accuracy', 'All emails classified correctly'],
+  ['precision', 'Precision', 'When it flags an email, how often it is right'],
+  ['recall', 'Recall', 'Share of spam and phishing that gets caught'],
+  ['f1', 'F1', 'Balance of precision and recall'],
+  ['roc_auc', 'ROC-AUC', 'How well bad email is ranked above real email'],
+  ['false_alarm', 'False alarms', 'Real emails wrongly flagged (lower is better)'],
+] as const;
+
 // Highlights the flagged phrases inside the original message
 function marked(text: string, phrases: string[], active: string) {
   if (!phrases.length) return text;
@@ -39,6 +53,7 @@ export default function App() {
   const [result, setResult] = useState<ReturnType<typeof predict> | null>(null);
   const [editing, setEditing] = useState(false);
   const [active, setActive] = useState('');
+  const [panel, setPanel] = useState<'result' | 'metrics'>('result');
 
   useEffect(() => {
     loadModel()
@@ -59,7 +74,7 @@ export default function App() {
     if (!model) return;
     const r = predict(model, subject, body);
     if (r.words < 3) { setResult(null); return setError('Enter at least 3 English words. Images and encoded attachments cannot be read.'); }
-    setError(''); setResult(r); setEditing(false);
+    setError(''); setResult(r); setEditing(false); setPanel('result');
   }
 
   const isMock = !model && !editing;
@@ -102,6 +117,28 @@ export default function App() {
         </div>
       </div>
       <div className="output" aria-live="polite">
+        <nav className="tabs">{(['result', 'metrics'] as const).map((id) => (
+          <button key={id} aria-pressed={panel === id} onClick={() => setPanel(id)}>{id === 'result' ? 'Result' : 'Metrics'}</button>
+        ))}</nav>
+        {panel === 'metrics' && !shown ? (
+          <div className="empty">
+            <div className="postmark" aria-hidden="true">%</div>
+            <h2>No metrics to show yet</h2>
+            <p>Check an email first. The model’s accuracy, precision, recall and other measures will appear here.</p>
+          </div>
+        ) : panel === 'metrics' ? (<>
+          {!model && <p className="sample">Earlier training run, not the final model</p>}
+          <table className="metrics">
+            <thead><tr><th>Measure</th><th>Test set</th><th>New source</th></tr></thead>
+            <tbody>{METRICS.map(([key, name, meaning]) => (
+              <tr key={key}>
+                <th scope="row">{name}<span>{meaning}</span></th>
+                {(['test', 'external'] as const).map((set) => <td key={set}>{((model?.info.metrics ?? EARLIER)[set][key] * 100).toFixed(1)}%</td>)}
+              </tr>
+            ))}</tbody>
+          </table>
+          <p className="note">“New source” is mail the model never trained on, so it is the better guide to real use.</p>
+        </>) : (<>
         {shown ? (<>
           {isMock && <p className="sample">Sample result, not from the model</p>}
           <div className="verdict">
@@ -142,6 +179,7 @@ export default function App() {
             <p>Paste an email or upload a file, then press “Check email”. The verdict and the reasons will appear here.</p>
           </div>
         )}
+        </>)}
       </div>
     </main>
   );
